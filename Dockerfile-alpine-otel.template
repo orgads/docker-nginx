@@ -38,6 +38,12 @@ RUN set -x \
                 grpc-dev \
             && su nobody -s /bin/sh -c " \
                 export HOME=${tempDir} \
+                && export REPODEST=${tempDir}/packages \
+                # abuild 3.18 dropped initdcheck, which pkg-oss APKBUILDs still call
+                && mkdir ${tempDir}/bin \
+                && echo '#!/bin/sh' > ${tempDir}/bin/initdcheck \
+                && chmod +x ${tempDir}/bin/initdcheck \
+                && export PATH=${tempDir}/bin:\$PATH \
                 && cd ${tempDir} \
                 && curl -f -L -O https://github.com/nginx/pkg-oss/archive/%%REVISION%%.tar.gz \
                 && PKGOSSCHECKSUM=\"%%PKGOSSCHECKSUM%% *%%REVISION%%.tar.gz\" \
